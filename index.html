@@ -84,6 +84,7 @@ footer{padding-block:16px 36px;font-size:14px;color:var(--soft)}
 :root #rev,:root #say,:root #auto,:root #no,:root #q{border-color:transparent;background:var(--glass)}:root #auto[aria-pressed=true]{background:var(--ink)}:root #rev:disabled{border-radius:16px;padding-inline:16px}:root #yes:disabled{border-color:var(--line)}
 :root button:not(.grid *,.units *,.tools *,header *),:root #q{border-radius:16px}:root #card,:root #end{border:0;border-radius:26px;box-shadow:0 14px 34px light-dark(#8d4a6b2e,#0000004d)}
 :root .grid{gap:12px}:root .grid button{border:0;border-radius:18px;background:var(--glass);padding:12px 14px;min-height:88px}:root .grid .pic{width:50px;height:50px}
+#ask{border:0;border-radius:26px;padding:26px 22px;width:min(100% - 40px,400px);background:var(--card);color:var(--ink);box-shadow:0 14px 34px #0000004d}#ask::backdrop{background:#2b1a2dA6}#ask form{display:grid;gap:14px}#ask label{font-weight:900;font-size:24px}#ask input{font:inherit;font-size:20px;min-height:52px;width:100%;padding:6px 14px;border:1.5px solid var(--ink);border-radius:16px;background:none;color:inherit}:root #ask #yesname{background:var(--ink);color:var(--card)}:root #who{border:0;font-size:16px;color:var(--soft)}
 </style></head><body>
 <main id="home" class="view">
 <header class="top"><div><p>JLPT N5</p><h1>單字卡</h1></div><button class="size" aria-pressed="false">字放大</button></header>
@@ -92,6 +93,7 @@ footer{padding-block:16px 36px;font-size:14px;color:var(--soft)}
 <input id="q" type="search" placeholder="查單字：中文、日文、假名都可以" aria-label="查單字" autocomplete="off">
 <ul id="hits" hidden></ul>
 <div id="themes" class="grid"></div>
+<button id="who"></button>
 </main>
 <main id="theme" class="view" hidden>
 <header><button class="home up">回主題</button><button class="size" aria-pressed="false">字放大</button></header>
@@ -110,7 +112,8 @@ footer{padding-block:16px 36px;font-size:14px;color:var(--soft)}
 <p class="row tools"><button id="back">上一張</button><button id="tip">小知識</button><button id="dir"></button><button id="again">從頭再練</button></p>
 </main>
 <section id="table"><h2>單字表</h2><span>點日文可以聽發音。標「會了」的字，下次練習會先跳過。</span><ul id="list"></ul></section>
-<footer>© Seki日語。講義僅限個人學習使用。進度只記在這支手機的瀏覽器裡，換手機或清除瀏覽資料會重新開始。發音是電腦合成的語音。</footer>
+<footer>© Seki日語。講義僅限個人學習使用。進度只記在這支手機的瀏覽器裡，換手機或清除瀏覽資料會重新開始。練習紀錄會傳給老師。發音是電腦合成的語音。</footer>
+<dialog id="ask"><form method="dialog"><label for="name">名字：</label><input id="name" maxlength="20" autocomplete="off" required pattern=".*\S.*"><button id="yesname">輸入</button></form></dialog>
 <script>{
 // 每個字：id, zh, jp（{漢字|假名}）, n＝主題圖檔 img/<主題id>.svg 裡的 #i幾（沒有就是沒圖）, note
 // 每關的發音在 snd/<關id>.mp3，照順序接在一起；snd＝每個字佔幾個位元組，用這個切開
@@ -817,8 +820,22 @@ const $=i=>document.getElementById(i),KEY='seki-tango-v1',U=T.flatMap((t,c)=>t.u
 const W=Object.fromEntries(ALL.map(w=>[w.id,w])),unit=i=>U.find(u=>u.id===i);
 let P={known:{},weak:{},big:false,auto:false,dir:'zh',last:''};
 try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+
+// 練習紀錄：名字必填（Seki 指定），寫了才進得去。S.days＝{日期:[會了,還不熟]}，每次傳整份現況，漏傳或重傳都不會算錯
+const RURL='',RK='seki-tango-report-v1';let S={id:'',name:'',days:{},sent:''},timer;
+try{S={...S,...JSON.parse(localStorage.getItem(RK)||'{}')}}catch(e){}
+const keep=()=>{try{localStorage.setItem(RK,JSON.stringify(S))}catch(e){}};
+const hit=(ok,n)=>{if(!S.name)return;const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),a=S.days[k]||=[0,0],i=ok?0:1;a[i]=Math.max(0,a[i]+n);
+ for(const o of Object.keys(S.days).sort().slice(0,-14))delete S.days[o];keep()};
+const now=()=>({id:S.id,name:S.name,days:Object.keys(S.days).sort().map(k=>[k,...S.days[k]]),known:kn(ALL),core:kn(ALL.filter(w=>!w.u.extra)),
+ weak:Object.keys(P.weak).reverse().filter(i=>W[i]&&!P.known[i]).map(i=>plain(W[i])===W[i].zh?W[i].zh:`${plain(W[i])}（${W[i].zh}）`),themes:T.map(t=>{const a=t.units.flatMap(u=>u.words);return[t.name,kn(a),a.length]})});
+const send=async()=>{clearTimeout(timer);if(!S.name||!RURL)return;const n=now(),b=JSON.stringify(n);if(b===S.sent)return;
+ try{const r=await fetch(RURL,{method:'POST',body:JSON.stringify({...n,t:Date.now()}),keepalive:true});if((await r.json()).ok){S.sent=b;keep()}}catch(e){}};
+const later=()=>{clearTimeout(timer);timer=setTimeout(send,8000)};
+const who=()=>{$('who').textContent=S.name?`${S.name}（改名字）`:''};
+const ask=()=>{$('name').value=S.name;$('ask').showModal()};
 let R={u:'',q:[],i:0,open:false,tip:false,log:[]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}later()};
 const SP='<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg>';
 const player=new Audio(),clips={};let turn=0;
 const load=u=>clips[u.id]||=(()=>{const c={};c.wait=fetch(`snd/${u.id}.mp3`).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>{let at=0;c.urls=u.snd.map(n=>URL.createObjectURL(new Blob([b.slice(at,at+=n)],{type:'audio/mpeg'})))});c.wait.catch(()=>{delete clips[u.id]});return c})();
@@ -867,9 +884,9 @@ function draw(){
   $('end').innerHTML=`<p class="n">${k} / ${ws.length}</p><p>${un?`還有 ${un} 個不熟，再練一輪就好。`:'這一組全部都會了，過幾天再回來複習一次。'}</p>`+(left||u?`<button id="next">${u?(un?`只練不熟的 ${un} 個`:'整組再練一次'):`再複習 ${Math.min(left,12)} 個`}</button>`:'')+`<button id="on">${nx?'下一關：'+nx.name:'選別的主題'}</button>`;
   if($('next'))$('next').onclick=()=>round(false);$('on').onclick=()=>go(nx?'u-'+nx.id:'home')}
  $('list').innerHTML=ws.map(li).join('')}
-const mark=ok=>{const id=R.q[R.i];if($('play').hidden||!R.open||!id)return;R.log.push([P.known[id],P.weak[id]]);if(ok){P.known[id]=1;delete P.weak[id]}else{P.weak[id]=1;delete P.known[id]}R.i++;R.open=R.tip=false;save();draw()};
+const mark=ok=>{const id=R.q[R.i];if($('play').hidden||!R.open||!id)return;R.log.push([P.known[id],P.weak[id]]);hit(ok,1);if(ok){P.known[id]=1;delete P.weak[id]}else{P.weak[id]=1;delete P.known[id]}R.i++;R.open=R.tip=false;save();draw()};
 $('card').onclick=()=>{if(R.i<R.q.length){R.open=!R.open;R.tip=false;draw();if(R.open&&P.auto)say(W[R.q[R.i]])}};$('say').onclick=()=>say(W[R.q[R.i]]);$('auto').onclick=()=>{P.auto=!P.auto;save();draw()};$('yes').onclick=()=>mark(true);$('no').onclick=()=>mark(false);
-$('back').onclick=()=>{if(!R.i)return;R.i--;const id=R.q[R.i],[a,b]=R.log.pop();for(const[o,v]of[[P.known,a],[P.weak,b]])if(v)o[id]=1;else delete o[id];R.open=R.tip=false;save();draw()};
+$('back').onclick=()=>{if(!R.i)return;R.i--;const id=R.q[R.i],_=hit(P.known[id],-1),[a,b]=R.log.pop();for(const[o,v]of[[P.known,a],[P.weak,b]])if(v)o[id]=1;else delete o[id];R.open=R.tip=false;save();draw()};
 $('again').onclick=()=>round(true);$('tip').onclick=()=>{R.tip=!R.tip;draw()};
 $('dir').onclick=()=>{P.dir=P.dir==='zh'?'jp':'zh';R.open=R.tip=false;save();draw()};
 document.querySelectorAll('.size').forEach(b=>b.onclick=()=>{P.big=!P.big;save();size()});
@@ -879,6 +896,8 @@ $('theme').onclick=e=>{const b=e.target.closest('[data-u]');if(b)go('u-'+b.datas
 for(const l of['list','hits'])$(l).onclick=e=>{const s=e.target.closest('[data-s]');if(s)return say(W[s.dataset.s]);const b=e.target.closest('[data-k]');if(!b)return;const id=b.dataset.k;if(P.known[id])delete P.known[id];else{P.known[id]=1;delete P.weak[id]}save();if(l==='list')draw();else find();[...$(l).querySelectorAll('[data-k]')].find(x=>x.dataset.k===id)?.focus()};
 $('q').oninput=find;
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')mark(true);if(e.key==='ArrowLeft')mark(false)});
+$('who').onclick=ask;$('ask').oncancel=e=>{if(!S.name)e.preventDefault()};$('ask').onclose=()=>{const v=$('name').value.trim();if(!v&&!S.name)return ask();if(v){S.name=v;S.id||='s'+Array.from(crypto.getRandomValues(new Uint8Array(11)),x=>(x%36).toString(36)).join('')}keep();who();send()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});who();if(!S.name)ask();else later();
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});
 show();
 }</script></body></html>
