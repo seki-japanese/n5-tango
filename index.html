@@ -75,7 +75,7 @@ footer{padding-block:16px 36px;font-size:14px;color:var(--soft)}
 @media(max-height:720px){#card{min-height:320px}#card .pic{width:112px;height:112px}#card>span{gap:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 黃昏柔光：--t0~5＝主題淡色；--c＝圖的上色濃度，深色模式調淡 */
-:root{--c:100%}@media(prefers-color-scheme:dark){:root{--c:48%}}:root[data-theme=light]{--c:100%}:root[data-theme=dark]{--c:48%}
+:root{--c:100%}@media(prefers-color-scheme:dark){:root{--c:48%;--pc:86%;--pl:#231827}}:root[data-theme=light]{--c:100%;--pc:initial;--pl:initial}:root[data-theme=dark]{--c:48%;--pc:86%;--pl:#231827}
 :root [data-h="0"]{--th:var(--t0)}:root [data-h="1"]{--th:var(--t1)}:root [data-h="2"]{--th:var(--t2)}:root [data-h="3"]{--th:var(--t3)}:root [data-h="4"]{--th:var(--t4)}:root [data-h="5"]{--th:var(--t5)}
 :root .hero .pic::before,:root #card .pic::before{background:var(--th)}
 :root .hero .pic::before{background:var(--glass)}
