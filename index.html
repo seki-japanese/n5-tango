@@ -4,12 +4,12 @@
 <meta name="description" content="日語 N5 單字卡：看圖、聽發音、翻卡片，每關最多 12 個字。">
 <meta property="og:title" content="N5 單字卡">
 <meta property="og:description" content="看圖、聽發音、翻卡片，每關最多 12 個字。">
-<meta name="theme-color" content="#fff0d9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#241c33" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#fff0d9">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f8e3d6,#2c2239);--ink:light-dark(#4b2c41,#f8ebe4);--card:light-dark(#fffaf6,#3a2c46);--glass:light-dark(#fffaf6b8,#ffffff14);--soft:light-dark(#64405a,#d3bccb);--go:light-dark(#9a3350,#f09aa2);--on:light-dark(#fff,#33182b);--line:light-dark(#4b2c4124,#ffffff26);--slab:#8d4a6b;--t0:light-dark(#fbd3bf,#6e4550);--t1:light-dark(#fae0b4,#6b5347);--t2:light-dark(#dfe3c8,#525a52);--t3:light-dark(#d2dfe6,#48566c);--t4:light-dark(#ddd0ea,#5b4a78);--t5:light-dark(#f7cdd1,#70445c);--th:var(--t0);--jp:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:light-dark(#f8e3d6,#2c2239);--ink:light-dark(#4b2c41,#f8ebe4);--card:light-dark(#fffaf6,#3a2c46);--glass:light-dark(#fffaf6b8,#ffffff14);--soft:light-dark(#64405a,#d3bccb);--go:light-dark(#9a3350,#f09aa2);--on:light-dark(#fff,#33182b);--line:light-dark(#4b2c4124,#ffffff26);--slab:#8d4a6b;--t0:light-dark(#fbd3bf,#6e4550);--t1:light-dark(#fae0b4,#6b5347);--t2:light-dark(#dfe3c8,#525a52);--t3:light-dark(#d2dfe6,#48566c);--t4:light-dark(#ddd0ea,#5b4a78);--t5:light-dark(#f7cdd1,#70445c);--th:var(--t0);--jp:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -75,7 +75,7 @@ footer{padding-block:16px 36px;font-size:14px;color:var(--soft)}
 @media(max-height:720px){#card{min-height:320px}#card .pic{width:112px;height:112px}#card>span{gap:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 黃昏柔光：--t0~5＝主題淡色；--c＝圖的上色濃度，深色模式調淡 */
-:root{--c:100%}@media(prefers-color-scheme:dark){:root{--c:48%;--pc:86%;--pl:#231827}}:root[data-theme=light]{--c:100%;--pc:initial;--pl:initial}:root[data-theme=dark]{--c:48%;--pc:86%;--pl:#231827}
+:root{--c:100%}
 :root [data-h="0"]{--th:var(--t0)}:root [data-h="1"]{--th:var(--t1)}:root [data-h="2"]{--th:var(--t2)}:root [data-h="3"]{--th:var(--t3)}:root [data-h="4"]{--th:var(--t4)}:root [data-h="5"]{--th:var(--t5)}
 :root .hero .pic::before,:root #card .pic::before{background:var(--th)}
 :root .hero .pic::before{background:var(--glass)}
